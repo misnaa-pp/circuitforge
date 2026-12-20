@@ -1,0 +1,6 @@
+@CircuitForge.ApiGateway_HostAddress = http://localhost:5228
+
+GET {{CircuitForge.ApiGateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

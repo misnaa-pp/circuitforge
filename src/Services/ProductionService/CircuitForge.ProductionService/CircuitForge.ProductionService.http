@@ -1,0 +1,6 @@
+@CircuitForge.ProductionService_HostAddress = http://localhost:5236
+
+GET {{CircuitForge.ProductionService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

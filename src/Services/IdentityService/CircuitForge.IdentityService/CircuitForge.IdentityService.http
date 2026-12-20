@@ -1,0 +1,6 @@
+@CircuitForge.IdentityService_HostAddress = http://localhost:5031
+
+GET {{CircuitForge.IdentityService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

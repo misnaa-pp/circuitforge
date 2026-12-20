@@ -1,0 +1,89 @@
+
+services:
+
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: circuitforge-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "1434:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+  # Identity Service
+  identity-service:
+    build:
+      context: .
+      dockerfile: src/Services/IdentityService/CircuitForge.IdentityService/Dockerfile
+    container_name: circuitforge-identity
+    ports:
+      - "7264:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeIdentityDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Issuer: CircuitForge.IdentityService
+      Jwt__Audience: CircuitForge.ApiGateway
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
+      Jwt__AccessTokenExpirationMinutes: 15
+    depends_on:
+      - sqlserver
+
+  # Inventory Service
+  inventory-service:
+    build:
+      context: .
+      dockerfile: src/Services/InventoryService/CircuitForge.InventoryService/Dockerfile
+    container_name: circuitforge-inventory
+    ports:
+      - "7223:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeInventoryDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+    depends_on:
+      - sqlserver
+
+  # Production Service
+  production-service:
+    build:
+      context: .
+      dockerfile: src/Services/ProductionService/CircuitForge.ProductionService/Dockerfile
+    container_name: circuitforge-production
+    ports:
+      - "7282:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeProductionDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+    depends_on:
+      - sqlserver
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/CircuitForge.ApiGateway/Dockerfile
+    container_name: circuitforge-gateway
+    ports:
+      - "7039:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Issuer: CircuitForge.IdentityService
+      Jwt__Audience: CircuitForge.ApiGateway
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
+      ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address: http://identity-service:8080/
+      ReverseProxy__Clusters__inventory-cluster__Destinations__destination1__Address: http://inventory-service:8080/
+      ReverseProxy__Clusters__production-cluster__Destinations__destination1__Address: http://production-service:8080/
+    depends_on:
+      - identity-service
+      - inventory-service
+      - production-service
+
+volumes:
+  sqlserver_data:

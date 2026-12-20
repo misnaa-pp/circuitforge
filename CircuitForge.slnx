@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/ApiGateway/CircuitForge.ApiGateway/CircuitForge.ApiGateway.csproj" Id="e1abc4f0-e909-45ff-ac9b-35877daf7459" />
+  <Project Path="src/BuildingBlocks/Contracts/CircuitForge.Contracts/CircuitForge.Contracts.csproj" Id="8ef784a3-0e7a-42e4-b0f1-6326b45667d6" />
+  <Project Path="src/Services/IdentityService/CircuitForge.IdentityService/CircuitForge.IdentityService.csproj" Id="084c5baf-2dbb-4993-830a-ff2f568965c5" />
+  <Project Path="src/Services/InventoryService/CircuitForge.InventoryService/CircuitForge.InventoryService.csproj" Id="d142fbc5-af04-4c4d-a096-f5d83c1f2098" />
+  <Project Path="src/Services/ProductionService/CircuitForge.ProductionService/CircuitForge.ProductionService.csproj" Id="d5f1d302-34f6-444d-a509-52454b2b4bfc" />
+</Solution>
