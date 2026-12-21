@@ -5,23 +5,29 @@ on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
+
+  # Backend CI - .NET 10
   backend-build:
     name: Build .NET Backend
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
         run: dotnet restore CircuitForge.slnx
@@ -29,25 +35,28 @@ jobs:
       - name: Build solution
         run: dotnet build CircuitForge.slnx --configuration Release --no-restore
 
+  # Frontend CI - React + Vite
   frontend-build:
     name: Build React Frontend
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: frontend
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-        working-directory: frontend
 
       - name: Build frontend
         run: npm run build
-        working-directory: frontend
