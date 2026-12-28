@@ -87,7 +87,10 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -100,6 +103,8 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.MapHealthChecks("/health");
 
 app.MapControllers();
 

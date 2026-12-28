@@ -13,6 +13,14 @@ services:
       - "1434:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   # Identity Service
   identity-service:
@@ -31,7 +39,14 @@ services:
       Jwt__SecretKey: ${JWT_SECRET_KEY}
       Jwt__AccessTokenExpirationMinutes: 15
     depends_on:
-      - sqlserver
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # Inventory Service
   inventory-service:
@@ -45,8 +60,18 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeInventoryDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Issuer: CircuitForge.IdentityService
+      Jwt__Audience: CircuitForge.ApiGateway
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
     depends_on:
-      - sqlserver
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # Production Service
   production-service:
@@ -60,8 +85,18 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeProductionDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Issuer: CircuitForge.IdentityService
+      Jwt__Audience: CircuitForge.ApiGateway
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
     depends_on:
-      - sqlserver
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # API Gateway
   api-gateway:
@@ -81,9 +116,18 @@ services:
       ReverseProxy__Clusters__inventory-cluster__Destinations__destination1__Address: http://inventory-service:8080/
       ReverseProxy__Clusters__production-cluster__Destinations__destination1__Address: http://production-service:8080/
     depends_on:
-      - identity-service
-      - inventory-service
-      - production-service
+      identity-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      production-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 volumes:
   sqlserver_data:

@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CircuitForge.ProductionService.Migrations
 {
     [DbContext(typeof(CircuitForgeProductionDbContext))]
-    [Migration("20261210063419_InitialProductionMigration")]
-    partial class InitialProductionMigration
+    [Migration("20261228060537_InitialProductionCreate")]
+    partial class InitialProductionCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

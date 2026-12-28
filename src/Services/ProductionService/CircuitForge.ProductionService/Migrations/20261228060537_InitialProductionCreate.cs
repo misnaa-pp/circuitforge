@@ -5,7 +5,7 @@
 namespace CircuitForge.ProductionService.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialProductionMigration : Migration
+    public partial class InitialProductionCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

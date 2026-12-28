@@ -69,6 +69,8 @@ builder.Services
 
 builder.Services.AddHttpForwarder();
 
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 app.UseHttpsRedirection();
@@ -81,5 +83,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapReverseProxy();
+
+app.MapGet("/health", () => Results.Ok("Healthy"));
 
 app.Run();
