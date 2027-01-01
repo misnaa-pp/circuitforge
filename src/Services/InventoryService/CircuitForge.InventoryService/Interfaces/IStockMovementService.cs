@@ -11,5 +11,7 @@ namespace CircuitForge.InventoryService.Interfaces
         Task DeductStockAsync(DeductStockRequest request);
 
         Task<List<StockMovement>> GetMovementsByMaterialIdAsync(int rawMaterialId);
+
+        Task DeductMultipleStockAsync(List<DeductStockRequest> requests);
     }
 }

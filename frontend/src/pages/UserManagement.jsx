@@ -10,22 +10,26 @@ function UserManagement() {
   const [error, setError] = useState("");
 
   const fetchUsers = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    const response = await api.get("/api/admin/users");
 
-      const response = await api.get("/api/admin/users");
-      setUsers(Array.isArray(response.data) ? response.data : []);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.title ||
-        "Failed to load users."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    setUsers(Array.isArray(response.data) ? response.data : []);
+    setError("");
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      err.response?.data?.title ||
+      "Failed to load users."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleRefresh = () => {
+  setLoading(true);
+  fetchUsers();
+};
 
   useEffect(() => {
     fetchUsers();
@@ -55,7 +59,7 @@ function UserManagement() {
         </div>
 
         <button
-          onClick={fetchUsers}
+          onClick={handleRefresh}
           className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
         >
           <RefreshCw size={16} />

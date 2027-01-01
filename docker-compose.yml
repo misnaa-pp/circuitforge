@@ -84,6 +84,7 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
+      Services__InventoryServiceUrl: "http://inventory-service:8080/"
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CircuitForgeProductionDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
       Jwt__Issuer: CircuitForge.IdentityService
       Jwt__Audience: CircuitForge.ApiGateway

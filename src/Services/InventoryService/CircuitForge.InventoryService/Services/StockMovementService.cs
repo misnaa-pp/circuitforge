@@ -82,6 +82,78 @@ namespace CircuitForge.InventoryService.Services
             await transaction.CommitAsync();
         }
 
+        public async Task DeductMultipleStockAsync(List<DeductStockRequest> requests)
+        {
+            if (requests == null || requests.Count == 0)
+                throw new InvalidOperationException(
+                    "At least one stock deduction request is required.");
+
+            if (requests.Any(x => x.Quantity <= 0))
+                throw new InvalidOperationException(
+                    "Deduction quantity must be greater than zero.");
+
+            if (requests.GroupBy(x => x.RawMaterialId).Any(g => g.Count() > 1))
+                throw new InvalidOperationException(
+                    "Duplicate raw material IDs are not allowed.");
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var materialIds = requests
+                    .Select(x => x.RawMaterialId)
+                    .ToList();
+
+                var materials = await _context.RawMaterials
+                    .Where(x => materialIds.Contains(x.Id))
+                    .ToListAsync();
+
+                if (materials.Count != requests.Count)
+                    throw new KeyNotFoundException(
+                        "One or more raw materials were not found.");
+
+                foreach (var request in requests)
+                {
+                    var material = materials.First(
+                        x => x.Id == request.RawMaterialId);
+
+                    if (!material.IsActive)
+                        throw new InvalidOperationException(
+                            $"Material {material.Name} is inactive.");
+
+                    if (material.CurrentStock < request.Quantity)
+                        throw new InvalidOperationException(
+                            $"Insufficient stock for {material.Name}.");
+                }
+
+                foreach (var request in requests)
+                {
+                    var material = materials.First(
+                        x => x.Id == request.RawMaterialId);
+
+                    material.CurrentStock -= request.Quantity;
+
+                    _context.StockMovements.Add(new StockMovement
+                    {
+                        RawMaterialId = material.Id,
+                        MovementType = "OUT",
+                        Quantity = request.Quantity,
+                        ReferenceNumber = request.ReferenceNumber,
+                        Remarks = request.Remarks
+                    });
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         public async Task<List<StockMovement>> GetMovementsByMaterialIdAsync(
             int rawMaterialId)
         {

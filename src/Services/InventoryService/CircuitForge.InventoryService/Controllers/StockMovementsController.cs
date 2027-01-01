@@ -1,6 +1,7 @@
 ﻿
 using CircuitForge.InventoryService.DTOs;
 using CircuitForge.InventoryService.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CircuitForge.InventoryService.Controllers
@@ -51,6 +52,31 @@ namespace CircuitForge.InventoryService.Controllers
                 return Ok(new
                 {
                     message = "Stock deducted successfully."
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("bulk-out")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeductMultipleStock(
+               [FromBody] List<DeductStockRequest> requests)
+        {
+            try
+            {
+                await _stockMovementService
+                    .DeductMultipleStockAsync(requests);
+
+                return Ok(new
+                {
+                    message = "Multiple stock deductions completed successfully."
                 });
             }
             catch (KeyNotFoundException ex)

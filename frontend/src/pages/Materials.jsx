@@ -13,7 +13,7 @@ import api from "../services/api";
 
 function Materials() {
   const [materials, setMaterials] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const [search, setSearch] = useState("");
@@ -35,21 +35,20 @@ function Materials() {
 
   // Fetch all materials
   const fetchMaterials = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  try {
+    const response = await api.get("/api/rawmaterials");
 
-      const response = await api.get("/api/rawmaterials");
-      setMaterials(response.data);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Failed to load raw materials."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    setMaterials(response.data);
+    setError("");
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Failed to load raw materials."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchMaterials();

@@ -20,20 +20,13 @@ function StockHistory() {
   };
 
   const fetchHistory = async (materialId) => {
-    if (!materialId) {
-      setMovements([]);
-      return;
-    }
-
     try {
-      setLoading(true);
-      setError("");
-
       const response = await api.get(
         `/api/stockmovements/material/${materialId}`
       );
 
       setMovements(response.data);
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -49,7 +42,9 @@ function StockHistory() {
   }, []);
 
   useEffect(() => {
-    fetchHistory(selectedMaterial);
+    if (selectedMaterial) {
+      fetchHistory(selectedMaterial);
+    }
   }, [selectedMaterial]);
 
   return (
@@ -72,7 +67,17 @@ function StockHistory() {
 
             <select
               value={selectedMaterial}
-              onChange={(e) => setSelectedMaterial(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSelectedMaterial(value);
+
+                if (value) {
+                  setLoading(true);
+                } else {
+                  setMovements([]);
+                  setLoading(false);
+                }
+              }}
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5"
             >
               <option value="">Choose a material</option>
@@ -86,7 +91,10 @@ function StockHistory() {
           </div>
 
           <button
-            onClick={() => fetchHistory(selectedMaterial)}
+            oonClick={() => {
+              setLoading(true);
+              fetchHistory(selectedMaterial);
+            }}
             disabled={!selectedMaterial || loading}
             className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >

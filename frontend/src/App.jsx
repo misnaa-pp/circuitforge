@@ -11,6 +11,9 @@ import Materials from "./pages/Materials";
 import StockManagement from "./pages/StockManagement";
 import StockHistory from "./pages/StockHistory";
 import UserManagement from "./pages/UserManagement";
+import Products from "./pages/Products";
+import BOMs from "./pages/BOMs";
+import ProductionOrders from "./pages/ProductionOrders";
 
 function App() {
   return (
@@ -29,6 +32,21 @@ function App() {
               <Route
                 path="/users"
                 element={<UserManagement />}
+              />
+
+              <Route
+                path="/products"
+                element={<Products />}
+              />
+
+              <Route
+                path="/boms"
+                element={<BOMs />}
+              />
+
+              <Route
+                path="/production-orders"
+                element={<ProductionOrders />}
               />
             </Route>
           </Route>

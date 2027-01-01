@@ -5,7 +5,7 @@ import api from "../services/api";
 
 function StockManagement() {
   const [materials, setMaterials] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -20,16 +20,16 @@ function StockManagement() {
   const [movementType, setMovementType] = useState("IN");
 
   const fetchMaterials = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get("/api/rawmaterials");
-      setMaterials(response.data);
-    } catch (err) {
-      setError("Failed to load raw materials.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    const response = await api.get("/api/rawmaterials");
+    setMaterials(response.data);
+    setError("");
+  } catch {
+    setError("Failed to load raw materials.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchMaterials();

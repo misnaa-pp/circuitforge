@@ -28,7 +28,28 @@ function DashboardLayout() {
     { name: "Stock History", path: "/stock-history", icon: History },
 
     ...(userRole === "Admin"
-      ? [{ name: "User Management", path: "/users", icon: Users }]
+      ? [
+        {
+          name: "Products",
+          path: "/products",
+          icon: Package,
+        },
+        {
+          name: "BOM Management",
+          path: "/boms",
+          icon: ClipboardList,
+        },
+        {
+          name: "User Management",
+          path: "/users",
+          icon: Users,
+        },
+        {
+          name: "Production Orders",
+          path: "/production-orders",
+          icon: Factory,
+        },
+      ]
       : []),
   ];
 
@@ -43,7 +64,6 @@ function DashboardLayout() {
   return (
     <div className="min-h-screen bg-slate-100 flex">
 
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -51,7 +71,6 @@ function DashboardLayout() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-50 w-64
         bg-slate-900 text-white flex flex-col
@@ -59,7 +78,6 @@ function DashboardLayout() {
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
 
-        {/* Logo */}
         <div className="h-20 px-6 flex items-center justify-between border-b border-slate-700">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center">
@@ -84,7 +102,6 @@ function DashboardLayout() {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 px-4 py-6 space-y-2">
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 mb-4">
             Main Menu
@@ -102,10 +119,9 @@ function DashboardLayout() {
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3 py-3 rounded-lg
                   transition-all duration-200
-                  ${
-                    isActive
-                      ? "bg-teal-600 text-white shadow-lg shadow-teal-900/20"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                  ${isActive
+                    ? "bg-teal-600 text-white shadow-lg shadow-teal-900/20"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
                   }`
                 }
               >
@@ -126,7 +142,6 @@ function DashboardLayout() {
           })}
         </nav>
 
-        {/* Sidebar Footer */}
         <div className="p-4 border-t border-slate-700">
           <div className="flex items-center gap-3 px-3 py-3 mb-3">
             <div className="w-9 h-9 rounded-full bg-teal-600 flex items-center justify-center font-semibold">
@@ -154,10 +169,8 @@ function DashboardLayout() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
 
-        {/* Header */}
         <header className="h-20 bg-white border-b border-slate-200 px-5 lg:px-8 flex items-center justify-between sticky top-0 z-30">
 
           <div className="flex items-center gap-4">
@@ -194,7 +207,6 @@ function DashboardLayout() {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 p-5 lg:p-8">
           <Outlet />
         </main>

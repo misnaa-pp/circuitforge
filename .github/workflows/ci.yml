@@ -35,9 +35,9 @@ jobs:
       - name: Build solution
         run: dotnet build CircuitForge.slnx --configuration Release --no-restore
 
-  # Frontend CI - React + Vite
+    # Frontend CI - React + Vite
   frontend-build:
-    name: Build React Frontend
+    name: Build and Lint React Frontend
     runs-on: ubuntu-latest
 
     defaults:
